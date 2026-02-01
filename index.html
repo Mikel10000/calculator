@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculator</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, Helvetica, sans-serif;
+      padding: 16px;
+    }
+
+    .calculator {
+      width: 100%;
+      max-width: 360px;
+      background: #1e1e1e;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+    }
+
+    .display {
+      width: 100%;
+      height: 120px;
+      background: #2a6aff;
+      color: white;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      padding: 20px 24px;
+      font-size: 3.2rem;
+      text-align: right;
+      overflow: hidden;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      font-weight: 300;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    button {
+      height: 78px;
+      border: none;
+      border-radius: 50%;
+      font-size: 1.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.94);
+    }
+
+    .number {
+      background: #333;
+      color: white;
+    }
+
+    .number:hover {
+      background: #444;
+    }
+
+    .operator {
+      background: #ff9500;
+      color: white;
+      font-size: 2.1rem;
+    }
+
+    .operator:hover {
+      background: #ffb143;
+    }
+
+    .equals {
+      background: #ff9500;
+      color: white;
+      grid-row: span 2;
+      border-radius: 999px;
+      height: auto;
+    }
+
+    .equals:hover {
+      background: #ffb143;
+    }
+
+    .clear {
+      background: #a6a6a6;
+      color: black;
+      font-size: 1.8rem;
+    }
+
+    .clear:hover {
+      background: #bbbbbb;
+    }
+
+    .zero {
+      grid-column: span 2;
+      border-radius: 999px;
+      text-align: left;
+      padding-left: 32px;
+    }
+
+    @media (max-width: 400px) {
+      .calculator {
+        padding: 16px;
+      }
+      button {
+        height: 70px;
+        font-size: 1.7rem;
+      }
+      .display {
+        height: 100px;
+        font-size: 2.8rem;
+        padding: 16px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="display" id="display">0</div>
+
+  <div class="buttons">
+    <button class="clear" onclick="clearDisplay()">C</button>
+    <button class="operator" onclick="appendToDisplay('^')">^</button>
+    <button class="operator" onclick="appendToDisplay('%')">%</button>
+    <button class="operator" onclick="appendToDisplay('/')">÷</button>
+
+    <button class="number" onclick="appendToDisplay('7')">7</button>
+    <button class="number" onclick="appendToDisplay('8')">8</button>
+    <button class="number" onclick="appendToDisplay('9')">9</button>
+    <button class="operator" onclick="appendToDisplay('*')">×</button>
+
+    <button class="number" onclick="appendToDisplay('4')">4</button>
+    <button class="number" onclick="appendToDisplay('5')">5</button>
+    <button class="number" onclick="appendToDisplay('6')">6</button>
+    <button class="operator" onclick="appendToDisplay('-')">-</button>
+
+    <button class="number" onclick="appendToDisplay('1')">1</button>
+    <button class="number" onclick="appendToDisplay('2')">2</button>
+    <button class="number" onclick="appendToDisplay('3')">3</button>
+    <button class="operator" onclick="appendToDisplay('+')">+</button>
+
+    <button class="number zero" onclick="appendToDisplay('0')">0</button>
+    <button class="number" onclick="appendToDisplay('.')">.</button>
+    <button class="equals" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<script>
+  const display = document.getElementById('display');
+  let currentInput = '0';
+
+  function updateDisplay() {
+    display.textContent = currentInput || '0';
+  }
+
+  function appendToDisplay(value) {
+    if (currentInput === '0' && value !== '.') {
+      currentInput = value;
+    } else {
+      currentInput += value;
+    }
+    updateDisplay();
+  }
+
+  function clearDisplay() {
+    currentInput = '0';
+    updateDisplay();
+  }
+
+  function calculate() {
+    try {
+      // Replace × and ÷ with * and / for JavaScript
+      let expression = currentInput
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/')
+        // Optional: handle ^ as power (not standard in eval, so we convert)
+        .replace(/\^/g, '**');
+
+      // Very basic percentage handling (e.g. 50 + 20% → 50 + 50*0.2)
+      // This is a simplification — many calculators handle % differently
+      expression = expression.replace(/(\d+\.?\d*)\s*%\s*([+\-*/])/g, (match, num, op) => {
+        return ${num} ${op} (${num} * 0.01);
+      });
+
+      const result = eval(expression);
+
+      if (isNaN(result) || !isFinite(result)) {
+        currentInput = 'Error';
+      } else {
+        // Show at most 10 decimal places, remove trailing zeros
+        currentInput = Number(result).toPrecision(10).replace(/\.?0+$/, '');
+      }
+    } catch (err) {
+      currentInput = 'Error';
+    }
+    updateDisplay();
+  }
+
+  // Keyboard support (optional but nice)
+  document.addEventListener('keydown', (e) => {
+    e.preventDefault();
+    if (e.key >= '0' && e.key <= '9') appendToDisplay(e.key);
+    if (e.key === '.') appendToDisplay('.');
+    if (e.key === '+') appendToDisplay('+');
+    if (e.key === '-') appendToDisplay('-');
+    if (e.key === '*') appendToDisplay('×');
+    if (e.key === '/') appendToDisplay('÷');
+    if (e.key === 'Enter' || e.key === '=') calculate();
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+      if (currentInput.length > 1) {
+        currentInput = currentInput.slice(0, -1);
+      } else {
+        currentInput = '0';
+      }
+      updateDisplay();
+    }
+    if (e.key === 'Escape' || e.key === 'c' || e.key === 'C') clearDisplay();
+  });
+</script>
+
+</body>
+</html>
